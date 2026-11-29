@@ -1,9 +1,10 @@
 /**
- * @fileoverview Caches parsed pipeline results using spec and source file stamps.
+ * @fileoverview Caches parsed pipeline results using complete spec and source contents.
  *
- * Cache signatures include resolved source paths and each input file's size,
- * modification time, and change time.
+ * Cache signatures hash resolved source paths and full input bytes, including
+ * control-plane YAML fields excluded from executable deployment versions.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { pipelineProjectRoot } from '../execution/pipelineRuntime.ts';
 import { parsePipelineSpec } from './pipelineSpecParser.ts';
@@ -29,7 +30,7 @@ export function evictRemovedPipelines<ParsedValue>(
     }
 }
 
-/** Reuses a parsed value only while the spec and each resolved source file retain their stamps. */
+/** Reuses a parsed value only while the spec and each resolved source file retain their contents. */
 export async function getCachedPipeline<ParsedValue>(
     specPath: string,
     pipelineParseCache: PipelineParseCache<ParsedValue>,
@@ -56,18 +57,18 @@ async function pipelineInputSignature(specPath: string, concurrency: number): Pr
         specPath,
         ...sourceFiles,
     ])).sort((left, right) => left.localeCompare(right));
-    const fileStamps = await mapWithConcurrency(inputFiles, concurrency, async (filePath) => {
+    const fileHashes = await mapWithConcurrency(inputFiles, concurrency, async (filePath) => {
         try {
-            const stats = await fs.stat(filePath);
-            return `${filePath}:${stats.size}:${stats.mtimeMs}:${stats.ctimeMs}`;
+            const content = filePath === specPath ? yamlContent : await fs.readFile(filePath);
+            return [filePath, createHash('sha256').update(content).digest('hex')];
         } catch (error) {
             if (isNodeError(error) && error.code === 'ENOENT') {
-                return `${filePath}:missing`;
+                return [filePath, null];
             }
             throw error;
         }
     });
-    return fileStamps.join('|');
+    return createHash('sha256').update(JSON.stringify(fileHashes)).digest('hex');
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

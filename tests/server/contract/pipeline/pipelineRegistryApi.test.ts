@@ -3,6 +3,7 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import test from 'node:test';
@@ -503,6 +504,77 @@ test('pipeline submissions are asynchronous, queued, and idempotent', async () =
     } finally {
         await server.close();
         process.chdir(originalCwd);
+        restore();
+        await fixture.cleanup();
+    }
+});
+
+test('source refresh API imports changed SQL when file metadata stays unchanged', async (context) => {
+    const restore = captureEnvironment('PIPELINES_DIR');
+    const originalSource = 'CREATE MATERIALIZED VIEW example AS SELECT 1 AS value;\n';
+    const updatedSource = originalSource.replace('example', 'updated');
+    const fixture = await createPipelineFixture({
+        files: [{ content: originalSource, relativePath: 'sql/example.sql' }],
+        name: 'Content Refresh Test',
+        prefix: 'spark-control-plane-content-refresh-',
+        specExtras: ['timeout_seconds: 60'],
+        specFilename: 'refresh.pipeline.yaml',
+    });
+    const sourcePath = path.join(fixture.pipelineRoot, 'sql/example.sql');
+    const originalStat = fs.stat;
+    const sourceStats = await fs.stat(sourcePath);
+    const specStats = await fs.stat(fixture.specPath);
+    // Model a mount returning stale metadata while exposing updated file bytes.
+    const statMock = context.mock.method(fs, 'stat', async (filePath, ...options) => {
+        if (filePath === sourcePath) return sourceStats;
+        if (filePath === fixture.specPath) return specStats;
+        return originalStat(filePath, ...options);
+    });
+    process.env.PIPELINES_DIR = path.join(fixture.root, 'pipelines');
+    const server = await createServer({
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [controlPlaneApiPlugin({ persistence: createInMemoryPersistence() })],
+        server: { host: '127.0.0.1', port: 0 },
+    });
+    try {
+        await server.listen();
+        const address = server.httpServer?.address() as AddressInfo;
+        const baseUrl = `http://127.0.0.1:${address.port}`;
+        const refresh = () => fetchJson<{ pipelines: Array<{ id: string }> }>(
+            `${baseUrl}/api/v1/pipelines/refresh-from-source`, 200, { method: 'POST' },
+        );
+        const initial = await refresh();
+        const pipelineId = initial.pipelines[0]?.id;
+        assert.ok(pipelineId);
+        const detailUrl = `${baseUrl}/api/v1/pipelines/${pipelineId}`;
+        const before = await fetchJson<{ sourceHash: string }>(detailUrl, 200);
+        await fixture.writeFile('sql/example.sql', updatedSource);
+        assert.equal(Buffer.byteLength(updatedSource), sourceStats.size);
+        await refresh();
+        const after = await fetchJson<{
+            sourceHash: string;
+            nodes: Array<{ name: string }>;
+        }>(detailUrl, 200);
+        assert.notEqual(after.sourceHash, before.sourceHash);
+        assert.ok(after.nodes.some((node) => node.name === 'updated'));
+        const source = await fetchJson<{ content: string }>(
+            `${detailUrl}/source?file=sql/example.sql`, 200,
+        );
+        assert.equal(source.content, updatedSource);
+
+        const yaml = await fs.readFile(fixture.specPath, 'utf8');
+        await fs.writeFile(fixture.specPath, yaml.replace('timeout_seconds: 60', 'timeout_seconds: 90'));
+        await refresh();
+        const configured = await fetchJson<{
+            sourceHash: string;
+            spec: { timeoutSeconds: number };
+        }>(detailUrl, 200);
+        assert.equal(configured.spec.timeoutSeconds, 90);
+        assert.equal(configured.sourceHash, after.sourceHash);
+    } finally {
+        await server.close();
+        statMock.mock.restore();
         restore();
         await fixture.cleanup();
     }

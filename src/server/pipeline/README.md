@@ -62,8 +62,11 @@ pipeline trigger shapes, mappings, and bindings. `pipelineSourceRefreshService.t
 owns the explicit folder refresh, including retirement of missing pipelines.
 `pipelineRegistryDiscovery.ts` combines parsed models with PostgreSQL identity
 and YAML-trigger reconciliation. `pipelineParseCache.ts` owns input signatures,
-lookups, and removed-spec eviction. `pipelineVersion.ts` owns source hashes and
-display version labels.
+lookups, and removed-spec eviction. On every source refresh, its SHA-256
+signature includes resolved file paths and complete YAML and source contents.
+Unchanged inputs reuse the parsed graph; file size and timestamps do not
+determine cache validity. `pipelineVersion.ts` owns source hashes and display
+version labels.
 
 YAML trigger `enabled` values provide the configured state when the source
 folder is refreshed. Pause and Resume actions persist directly to the active
