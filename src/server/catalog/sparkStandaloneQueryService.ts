@@ -5,13 +5,10 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SparkQueryRequest, SparkQueryService } from '../types/sparkQueryServiceTypes.ts';
-import { boundedPositiveInteger } from '../config/configValues.ts';
 import { resolvePythonExecutable } from '../runtime/pythonRuntime.ts';
 import { sanitizeText } from '../utils/sanitization.ts';
 
 const SCRIPT_PATH = fileURLToPath(new URL('./spark_catalog_query.py', import.meta.url));
-const DEFAULT_TIMEOUT_MILLISECONDS = 45_000;
-const MAX_TIMEOUT_MILLISECONDS = 120_000;
 const DEFAULT_RESPONSE_BYTES = 8 * 1024 * 1024;
 const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 
@@ -21,7 +18,6 @@ export interface SparkStandaloneQueryServiceOptions {
     executorPython?: string;
     masterUrl?: string;
     propertiesFile?: string;
-    timeoutMilliseconds?: number;
 }
 
 interface ResolvedSparkOptions {
@@ -42,16 +38,10 @@ export function createSparkStandaloneQueryService(
     options: SparkStandaloneQueryServiceOptions = {},
 ): SparkQueryService {
     const pythonExecutable = resolvePythonExecutable();
-    const timeoutMilliseconds = boundedPositiveInteger(
-        options.timeoutMilliseconds,
-        DEFAULT_TIMEOUT_MILLISECONDS,
-        MAX_TIMEOUT_MILLISECONDS,
-    );
 
     return {
         query: (request, signal) => runQuery(
             resolveSparkOptions(options, pythonExecutable),
-            timeoutMilliseconds,
             request,
             signal,
         ),
@@ -60,7 +50,6 @@ export function createSparkStandaloneQueryService(
 
 async function runQuery(
     options: ResolvedSparkOptions,
-    timeoutMilliseconds: number,
     request: SparkQueryRequest,
     signal?: AbortSignal,
 ): Promise<unknown> {
@@ -125,10 +114,6 @@ async function runQuery(
 
     return await new Promise((resolve, reject) => {
         let settled = false;
-        const timeout = setTimeout(() => {
-            terminate(new Error(`Spark query exceeded its ${timeoutMilliseconds}ms time limit.`));
-        }, timeoutMilliseconds);
-        timeout.unref();
         const onAbort = () => {
             terminate(abortError());
         };
@@ -136,7 +121,6 @@ async function runQuery(
         const finish = (error?: Error, value?: unknown) => {
             if (settled) return;
             settled = true;
-            clearTimeout(timeout);
             if (killTimer != null) clearTimeout(killTimer);
             signal?.removeEventListener('abort', onAbort);
             if (error != null) reject(error);

@@ -42,8 +42,9 @@ The adapter writes one JSON document to stdout and diagnostics to stderr.
 limit (default 8 MiB, maximum 64 MiB). The Node adapter counts bytes from both
 streams toward that limit. Queries that supply no limit use 8 MiB. Samples
 contain at most 100 rows and report truncation when row or byte limits remove
-data. The Node subprocess timeout covers startup, connection, and query and
-defaults to 45 seconds.
+data. The Node subprocess has no elapsed-time limit, so startup, connection, and
+queries can run until they finish or are canceled. Cancellation still stops the
+subprocess.
 
 Credential-bearing property keys are filtered and embedded URI credentials are
 redacted before metadata is returned. Table samples use the configured Spark
