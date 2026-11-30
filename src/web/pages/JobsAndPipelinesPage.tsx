@@ -3,7 +3,6 @@
  * run actions.
  */
 
-import { useEffect } from 'react';
 import { ApplicationShell } from '../components/shell/ApplicationShell';
 import { JobRunsTable } from '../components/jobs-and-pipelines/JobRunsTable';
 import { JobsAndPipelinesHeader } from '../components/jobs-and-pipelines/JobsAndPipelinesHeader';
@@ -30,30 +29,12 @@ export default function JobsAndPipelinesPage() {
         cancelPipelineRun,
         deployPipeline,
         jobRuns,
-        openMenuId,
         runningPipelineIds,
         setActiveTab,
-        setOpenMenuId,
         setSortDirection,
         showInitialLoading,
         startPipelineRun,
     } = controller;
-
-    useEffect(() => {
-        if (openMenuId == null) {
-            return undefined;
-        }
-
-        const closeOnPageClick = (event: MouseEvent) => {
-            const target = event.target;
-            if (target instanceof Element && target.closest('.jobs-pipelines-menu-wrapper') != null) {
-                return;
-            }
-            setOpenMenuId(undefined);
-        };
-        document.addEventListener('click', closeOnPageClick);
-        return () => document.removeEventListener('click', closeOnPageClick);
-    }, [openMenuId, setOpenMenuId]);
 
     return (
         <ApplicationShell activeItem="pipelines" className="jobs-pipelines-app-shell">
@@ -78,11 +59,9 @@ export default function JobsAndPipelinesPage() {
                             favoritesOnly={controller.favoritesOnly}
                             onDeploy={(pipelineId) => void deployPipeline(pipelineId)}
                             onFavorite={controller.toggleFavorite}
-                            onOpenMenu={(pipelineId) => setOpenMenuId(pipelineId)}
                             onRun={(pipelineId, mode) => void startPipelineRun(pipelineId, mode)}
                             onSort={() => setSortDirection((current) =>
                                 current === 'ascending' ? 'descending' : 'ascending')}
-                            openMenuId={openMenuId}
                             pipelines={filteredPipelines}
                             sortDirection={controller.sortDirection}
                             runningPipelineIds={runningPipelineIds}

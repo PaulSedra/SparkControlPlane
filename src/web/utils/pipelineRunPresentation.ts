@@ -4,7 +4,6 @@
 
 import type {
     PipelineRun,
-    PipelineSummary,
     RunMode,
 } from '../../shared/pipelineRegistryTypes.ts';
 import { PIPELINE_RUN_STATUS_LABELS } from '../../shared/status/presentation.ts';
@@ -23,21 +22,6 @@ const RUN_MODE_LABELS: Record<RunMode, string> = {
     'repair-failed': 'Repair failed',
     'dry-run': 'Dry run',
 };
-
-/**
- * Derives one display tag from the normalized parent directory of a spec path.
- * Paths with no parent directory produce no tag; separators are normalized so
- * mounted Windows and POSIX paths present the same label.
- */
-export function pipelineTags(pipeline: PipelineSummary): string[] {
-    const parts = pipeline.specPath.replaceAll('\\', '/').split('/').filter(Boolean);
-    if (parts.length < 2) {
-        return [];
-    }
-
-    const parent = parts.at(-2);
-    return parent == null || parent === '.' ? [] : [parent];
-}
 
 /** Returns the deliberate placeholder used until run-as identity is supported. */
 export function runAsLabel(): string {

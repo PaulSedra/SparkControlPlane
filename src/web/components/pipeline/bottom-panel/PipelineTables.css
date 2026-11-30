@@ -195,7 +195,7 @@
 .pipeline-panel-table td:first-child {
   width: 30px;
   padding-right: 2px;
-  text-align: center;
+  text-align: left;
 }
 
 .pipeline-panel-table tbody tr:hover,

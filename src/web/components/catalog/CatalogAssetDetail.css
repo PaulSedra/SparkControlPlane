@@ -350,7 +350,7 @@
   width: 42px;
   min-width: 42px;
   color: var(--text-secondary) !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 .catalog-sample-table tbody tr:hover {

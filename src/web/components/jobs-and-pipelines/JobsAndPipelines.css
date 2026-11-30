@@ -239,9 +239,9 @@
 }
 
 .jobs-pipelines-table {
-  width: 100%;
-  min-width: 921px;
-  table-layout: fixed;
+  width: max-content;
+  min-width: max(100%, 512px);
+  table-layout: auto;
   border-collapse: collapse;
 }
 
@@ -250,19 +250,7 @@
 }
 
 .jobs-pipelines-table .jobs-pipelines-name-column {
-  width: 180px;
-}
-
-.jobs-pipelines-table .jobs-pipelines-type-column {
-  width: 124px;
-}
-
-.jobs-pipelines-table .jobs-pipelines-tags-column {
-  width: 140px;
-}
-
-.jobs-pipelines-table .jobs-pipelines-run-as-column {
-  width: 145px;
+  width: max-content;
 }
 
 .jobs-pipelines-table .jobs-pipelines-trigger-column {
@@ -271,6 +259,10 @@
 
 .jobs-pipelines-table .jobs-pipelines-runs-column {
   width: 130px;
+}
+
+.jobs-pipelines-table .jobs-pipelines-spacer-column {
+  width: auto;
 }
 
 .jobs-pipelines-table .jobs-pipelines-actions-column {
@@ -295,6 +287,7 @@
 
 .jobs-pipelines-table td {
   overflow: hidden;
+  text-align: left;
   color: var(--text-primary);
   font-size: 0.76rem;
 }
@@ -316,8 +309,9 @@
 }
 
 .jobs-pipelines-name-link {
-  max-width: 100%;
-  overflow: hidden;
+  display: block;
+  width: max-content;
+  overflow: visible;
   padding: 0;
   border: 0;
   background: transparent;
@@ -325,13 +319,13 @@
   font-size: inherit;
   font-weight: 650;
   text-align: left;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   white-space: nowrap;
 }
 
 .jobs-pipelines-star-cell {
   padding-inline: 6px !important;
-  text-align: center !important;
+  text-align: left;
 }
 
 .jobs-pipelines-star-button,
@@ -362,8 +356,6 @@
   fill: currentColor;
 }
 
-.jobs-pipelines-type-label,
-.jobs-pipelines-run-as-label,
 .jobs-pipelines-status-label {
   display: inline-flex;
   align-items: center;
@@ -372,34 +364,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.jobs-pipelines-run-as-label {
-  color: var(--text-secondary);
-}
-
-.jobs-pipelines-tags {
-  display: inline-flex;
-  max-width: 100%;
-  gap: 4px;
-  overflow: hidden;
-  vertical-align: middle;
-}
-
-.jobs-pipelines-tag {
-  max-width: 118px;
-  overflow: hidden;
-  padding: 2px 6px;
-  border: 1px solid var(--background);
-  border-radius: 4px;
-  background: var(--background);
-  color: var(--text-primary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jobs-pipelines-no-tags {
-  color: var(--text-secondary);
 }
 
 .jobs-pipelines-recent-runs {
@@ -422,50 +386,18 @@
   border-bottom: 2px solid var(--background);
 }
 
+.jobs-pipelines-spacer-cell {
+  padding: 0 !important;
+}
+
 .jobs-pipelines-row-actions {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1px;
 }
 
 .jobs-pipelines-row-action--primary {
-  color: var(--text-secondary);
-}
-
-.jobs-pipelines-menu-wrapper {
-  position: relative;
-}
-
-.jobs-pipelines-action-menu {
-  position: absolute;
-  top: 26px;
-  right: 0;
-  z-index: 10;
-  display: grid;
-  width: 178px;
-  padding: 4px;
-  border: 1px solid var(--background);
-  border-radius: 4px;
-  background: var(--surface);
-  box-shadow: 0 8px 18px rgba(31, 31, 31, 0.16);
-}
-
-.jobs-pipelines-action-menu button {
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.74rem;
-  text-align: left;
-}
-
-.jobs-pipelines-action-menu button:hover {
-  background: var(--surface);
-  color: var(--accent);
-}
-
-.jobs-pipelines-action-menu button:disabled {
   color: var(--text-secondary);
 }
 

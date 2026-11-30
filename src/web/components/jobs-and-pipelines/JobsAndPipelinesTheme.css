@@ -67,24 +67,8 @@
   border-top-color: var(--background);
 }
 
-:root[data-theme='dark'] .jobs-pipelines-app-shell .jobs-pipelines-tag {
-  border-color: var(--background);
-  background: var(--background);
-  color: var(--text-primary);
-}
-
 :root[data-theme='dark'] .jobs-pipelines-app-shell .jobs-pipelines-star-button:hover,
 :root[data-theme='dark'] .jobs-pipelines-app-shell .jobs-pipelines-row-action:hover {
-  background: var(--surface);
-  color: var(--text-primary);
-}
-
-:root[data-theme='dark'] .jobs-pipelines-app-shell .jobs-pipelines-action-menu {
-  border-color: var(--background);
-  background: var(--surface);
-}
-
-:root[data-theme='dark'] .jobs-pipelines-app-shell .jobs-pipelines-action-menu button:hover {
   background: var(--surface);
   color: var(--text-primary);
 }

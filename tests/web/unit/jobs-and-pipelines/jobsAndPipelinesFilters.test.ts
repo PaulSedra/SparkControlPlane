@@ -18,13 +18,12 @@ const pipelines = [
     pipeline('pipeline-beta', 'Beta', 'pipelines/example/beta.pipeline.yaml', 'version-b'),
 ];
 
-test('search, tag, and favorites filters compose without mutating source ordering', () => {
+test('search and favorites filters compose without mutating source ordering', () => {
     const visible = filterAndSortPipelines(pipelines, {
         favoriteIds: new Set(['pipeline-zeta', 'pipeline-beta']),
         favoritesOnly: true,
         searchQuery: 'VERSION-B',
         sortDirection: 'ascending',
-        tagFilter: 'example',
         typeFilter: 'all',
     });
 
@@ -41,7 +40,6 @@ test('sorting is deterministic in both directions and unsupported jobs return no
         favoriteIds: new Set<string>(),
         favoritesOnly: false,
         searchQuery: '',
-        tagFilter: 'all',
         typeFilter: 'pipelines' as const,
     };
 

@@ -30,13 +30,11 @@ import {
 import { updatePipelineRunQueryCache } from '../../../query/pipelineQueries.ts';
 import {
     errorMessage,
-    pipelineTags,
 } from '../../../utils/pipelineRunPresentation';
 import {
     filterAndSortPipelines,
     parseFavoriteIds,
     toggleFavoriteId,
-    uniqueSortedValues,
 } from '../jobsAndPipelinesFilters.ts';
 import {
     createJobsAndPipelinesRunActionState,
@@ -52,7 +50,6 @@ import { usePipelineRunMonitoring } from './usePipelineRunMonitoring.ts';
 const FAVORITES_STORAGE_KEY = 'spark-control-plane.jobs-and-pipelines-favorites';
 const EMPTY_PIPELINES: PipelineSummary[] = [];
 const EMPTY_TRIGGERS: TriggerDefinition[] = [];
-const EMPTY_RUN_AS_OPTIONS: string[] = [];
 
 /** Loading state for the jobs and pipelines list. */
 export type JobsAndPipelinesLoadState =
@@ -93,12 +90,9 @@ export function useJobsAndPipelinesController() {
     const [activeTab, setActiveTab] = useState<JobsAndPipelinesTab>('jobs-pipelines');
     const [favoriteIds, setFavoriteIds] = useState<Set<string>>(readFavoriteIds);
     const [favoritesOnly, setFavoritesOnly] = useState(false);
-    const [openMenuId, setOpenMenuId] = useState<string>();
     const [searchQuery, setSearchQuery] = useState('');
-    const [runAsFilter, setRunAsFilter] = useState('all');
     const [scope, setScope] = useState<JobsAndPipelinesScope>('owned');
     const [sortDirection, setSortDirection] = useState<JobsAndPipelinesSortDirection>('ascending');
-    const [tagFilter, setTagFilter] = useState('all');
     const [typeFilter, setTypeFilter] = useState<JobsAndPipelinesType>('all');
     const pipelinesQuery = useQuery({ ...pipelinesQueryOptions(), ...registryPollingOptions });
     const triggersQuery = useQuery({ ...triggersQueryOptions(), ...registryPollingOptions });
@@ -134,17 +128,11 @@ export function useJobsAndPipelinesController() {
         }
     }, [favoriteIds]);
 
-    const tagOptions = useMemo(
-        () => uniqueSortedValues(pipelines.flatMap((pipeline) => pipelineTags(pipeline))),
-        [pipelines],
-    );
-    const runAsOptions = EMPTY_RUN_AS_OPTIONS;
     const filteredPipelines = useMemo(() => filterAndSortPipelines(pipelines, {
         favoriteIds,
         favoritesOnly,
         searchQuery,
         sortDirection,
-        tagFilter,
         typeFilter,
     }), [
         favoriteIds,
@@ -152,7 +140,6 @@ export function useJobsAndPipelinesController() {
         pipelines,
         searchQuery,
         sortDirection,
-        tagFilter,
         typeFilter,
     ]);
     const jobRuns = useMemo(
@@ -199,7 +186,6 @@ export function useJobsAndPipelinesController() {
         (loadState.kind === 'idle' || loadState.kind === 'loading');
 
     async function deployPipeline(pipelineId: string): Promise<void> {
-        setOpenMenuId(undefined);
         try {
             await deployMutation.mutateAsync({ pipelineId });
         } catch {
@@ -211,7 +197,6 @@ export function useJobsAndPipelinesController() {
         pipelineId: string,
         mode: RunMode = 'incremental',
     ): Promise<void> {
-        setOpenMenuId(undefined);
         const requestId = ++runSubmissionIdRef.current;
         dispatchRunAction({
             type: 'submission-started',
@@ -283,24 +268,16 @@ export function useJobsAndPipelinesController() {
         setSearchQuery,
         startPipelineRun,
         loadState,
-        openMenuId,
         pipelines,
-        runAsFilter,
-        runAsOptions,
         runningPipelineIds,
         scope,
         setActiveTab,
         setFavoritesOnly,
-        setOpenMenuId,
-        setRunAsFilter,
         setScope,
         setSortDirection,
-        setTagFilter,
         setTypeFilter,
         showInitialLoading,
         sortDirection,
-        tagFilter,
-        tagOptions,
         toggleFavorite,
         triggers,
         typeFilter,

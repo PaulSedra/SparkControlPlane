@@ -1,5 +1,5 @@
 /**
- * @fileoverview Search, scope, type, tag, run-as, and favorites controls for
+ * @fileoverview Search and favorites controls for
  * the jobs page.
  */
 
@@ -7,7 +7,6 @@ import {
     ChevronDown,
     Search,
     Star,
-    Tag,
 } from 'lucide-react';
 import { AppIcon } from '../ui/AppIcon';
 import type { JobsAndPipelinesController } from './hooks/useJobsAndPipelinesController';
@@ -18,15 +17,12 @@ type JobsAndPipelinesToolbarController = Pick<
     | 'searchQuery'
     | 'setFavoritesOnly'
     | 'setSearchQuery'
-    | 'setTagFilter'
-    | 'tagFilter'
-    | 'tagOptions'
 >;
 
 /**
  * Exposes supported local filters for the pipeline registry.
  *
- * Search, tag, and favorite state filter the loaded pipeline definitions.
+ * Search and favorite state filter the loaded pipeline definitions.
  * Ownership and run-as controls stay hidden until the registry API supplies
  * those fields.
  */
@@ -38,9 +34,6 @@ export function JobsAndPipelinesToolbar({
         searchQuery,
         setFavoritesOnly,
         setSearchQuery,
-        setTagFilter,
-        tagFilter,
-        tagOptions,
     } = controller;
 
     return (
@@ -64,20 +57,6 @@ export function JobsAndPipelinesToolbar({
                 <AppIcon icon={Star} size="status" />
                 Favorites
             </button>
-
-            <label className="jobs-pipelines-select-wrapper">
-                <AppIcon icon={Tag} size="status" />
-                <select
-                    aria-label="Filter by tags"
-                    className="jobs-pipelines-filter-select"
-                    onChange={(event) => setTagFilter(event.target.value)}
-                    value={tagFilter}
-                >
-                    <option value="all">Tags</option>
-                    {tagOptions.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
-                </select>
-                <AppIcon icon={ChevronDown} size="status" />
-            </label>
 
             <div className="jobs-pipelines-toolbar-spacer" />
             <button

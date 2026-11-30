@@ -103,7 +103,11 @@ connection states use pills.
 
 ## Registry components
 
-`useJobsAndPipelinesController` composes registry queries, local search/tag/
+The pipeline table shows favorites, name, trigger, recent runs, and row
+deploy/run actions. Type, Tags, and Run as columns, the Tags filter, and the
+row overflow menu are omitted.
+
+`useJobsAndPipelinesController` composes registry queries, local search/
 favorite filters, and row actions. Pure filter and run-action state transitions
 are handled by adjacent helpers. Run monitors are keyed by run ID, capped
 across the page, retried with bounded backoff, and stopped when terminal or

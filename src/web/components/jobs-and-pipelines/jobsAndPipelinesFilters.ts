@@ -4,7 +4,6 @@
  */
 
 import type { PipelineSummary } from '../../../shared/pipelineRegistryTypes.ts';
-import { pipelineTags } from '../../utils/pipelineRunPresentation.ts';
 
 /** Inputs used to derive the visible pipeline list. */
 export interface PipelineFilterOptions {
@@ -12,7 +11,6 @@ export interface PipelineFilterOptions {
     favoritesOnly: boolean;
     searchQuery: string;
     sortDirection: 'ascending' | 'descending';
-    tagFilter: string;
     typeFilter: 'all' | 'jobs' | 'pipelines';
 }
 
@@ -34,9 +32,6 @@ export function filterAndSortPipelines(
         if (options.favoritesOnly && !options.favoriteIds.has(pipeline.id)) {
             return false;
         }
-        if (options.tagFilter !== 'all' && !pipelineTags(pipeline).includes(options.tagFilter)) {
-            return false;
-        }
         if (normalizedSearchQuery === '') {
             return true;
         }
@@ -53,11 +48,6 @@ export function filterAndSortPipelines(
         const comparison = left.name.localeCompare(right.name);
         return options.sortDirection === 'ascending' ? comparison : -comparison;
     });
-}
-
-/** Returns unique, locale-sorted display values for filter choices. */
-export function uniqueSortedValues(values: readonly string[]): string[] {
-    return Array.from(new Set(values)).sort((left, right) => left.localeCompare(right));
 }
 
 /** Parses the locally persisted favorite ID list without trusting its shape. */
