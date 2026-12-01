@@ -47,11 +47,18 @@ absent; failed or unresolved lookups leave it unmarked. Row reads do not
 determine table existence.
 
 The details rail shows the shared run-status icon and state label. A selected
-failed run's diagnostic summary and expandable captured output appear in the
-graph footer. When live monitoring reaches a terminal state, the selected
-run's full persisted record is refreshed so its output replaces a status-only
-snapshot. Routine run-start, progress, and completion notices are absent from
-the registry; submission failures remain actionable.
+run's captured stdout and stderr appear in separate scrollable areas in the
+Console tab. Expanded sections each fill the viewport, with standard error below
+standard output. Each section owns its collapsible heading and text scrollbar,
+and reopening a section returns to its heading. Terminal reasons are not rendered
+as a separate console line.
+While Console is open, full run details refresh every second until terminal.
+Standard output is green for a succeeded run, orange while the run is active,
+and red for other terminal outcomes; standard error is red. When live monitoring
+reaches a terminal state, the selected run's full persisted record is refreshed
+so its output replaces a status-only snapshot. Routine run-start, progress, and
+completion notices are absent from the registry; submission failures remain
+actionable.
 
 Graph, table, performance, sample-data, trigger, and registry component
 behavior is described in [components/README.md](components/README.md).

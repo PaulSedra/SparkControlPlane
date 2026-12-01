@@ -20,7 +20,7 @@ the operator interface. Page and route ownership is described in
 `PipelineAssetGraph` renders the declared or monitoring-derived DAG inside
 `GraphCanvas`. It owns graph geometry, asset nodes, selection, type labels,
 status, durations, output records, empty state, asset count, and selected-run
-diagnostics. Status appears in an in-card strip; hover and selection change the
+state. Status appears in an in-card strip; hover and selection change the
 node border without replacing that strip. Pointer exit clears the highlight
 without changing selection. A queued run shows “Waiting for resources” at the
 run level; queued nodes have no status icon until Spark reports node progress.
@@ -52,9 +52,8 @@ Output nodes confirmed absent from Spark catalog metadata show a plain orange
 `NEW` label above the node type and accessible text that says "new to Spark".
 Spark-derived output-record, row, byte, and stage values remain static `-`
 placeholders. Run start times and durations come from persisted application run
-records. Failed selected-run diagnostics appear in a red summary and expandable
-stdout/stderr panel in the graph footer; the details rail contains only its
-shared status icon and label.
+records. Selected-run output appears in Console for every run status; the
+details rail contains its shared status icon and label.
 
 The `external-source` asset kind identifies external inputs. Registry
 node type labels come from the single `pipelineNodeTypeLabel` mapping in
@@ -68,7 +67,7 @@ geometry rather than icons.
 | `PipelineView`  | Composes Pipeline and Runs tabs, derives declared asset operations, selects graph or runs content, and forwards selection, preview, source-navigation, catalog-presence, and monitoring data |
 | `PipelinePage`  | Owns route lifecycle, run actions, monitoring, and selected preview node                                                                                                                     |
 | `graph/`        | DAG rendering, topology, layout, edges, and graph styles                                                                                                                                     |
-| `bottom-panel/` | Tables, Performance, Sample Data, resizing, and shared table primitives                                                                                                                      |
+| `bottom-panel/` | Tables, Performance, Console, Sample Data, resizing, and shared table primitives                                                                                                                      |
 | `runs/`         | Run history, timeline, selection, duration bars, and task labels                                                                                                                             |
 | `triggers/`     | Pipeline trigger UI and `usePipelineTriggers`                                                                                                                                                |
 | `hooks/`        | Pipeline-wide controller and selection hooks                                                                                                                                                 |
@@ -80,17 +79,31 @@ UI.
 `PipelineView` keeps its graph-only flow projection private. Shared asset
 utilities retain complete declared execution operations. The sample-data tab
 appears for a selected graph or table node and is removed when Tables or
-Performance is selected. Flow nodes remain available for graph lineage and
+Performance or Console is selected. Flow nodes remain available for graph lineage and
 streaming-table status, but are excluded from Tables and Performance rows,
 counts, and graph asset count.
 
-`PipelineTablesPanel` owns resizable Tables and Performance views and the
+`PipelineTablesPanel` owns resizable Tables, Performance, and Console views and the
 temporary Sample Data tab. `PipelineTablesView` owns persistent
 search/type/status filters and table rows/actions. `PipelinePerformanceView`
 owns run timing and metric placeholders. `PipelineSampleDataView` owns the
 bounded query and its loading, error, and empty states and mounts only while the
 sample tab is active. `BottomPanelResizer`, `PanelTable`, and `AssetNameCell`
 are shared panel primitives.
+
+`PipelineConsoleView` refreshes the selected run's full persisted record every
+second while mounted and active. Its own query keeps log-only changes separate
+from status snapshots, whose cache merge preserves lifecycle timestamps. It shows
+captured stdout and stderr in separate keyboard-focusable scroll areas without
+implying cross-stream ordering. Expanded sections each fill the Console viewport.
+Each section owns its heading, collapse state, and text scrollbar. Sections stay
+in stdout/stderr order, and reopening a section returns to its heading. Standard output is green for a succeeded run, orange while active, and
+red for other terminal outcomes; standard error is red. Output preserves
+whitespace, and terminal reasons are not rendered as a separate console line.
+Refresh failures retain captured output and offer retry. Each active stream
+follows its tail until the user scrolls up within that stream; selecting another
+run resets the console. Polling stops when the view unmounts or the run becomes
+terminal.
 
 `RunsView` owns run-history tables, timeline, selection, durations, and task
 labels. Its temporal positioning preserves chronological clarity,
@@ -129,3 +142,16 @@ remains server-mediated and bounded.
 Visual guidance is split across the typography, layout and spacing, state
 semantics, color, and icon references in the
 [web-development skill](../../../.codex/skills/web-development/SKILL.md).
+
+Console keeps both stream headings visible in stdout/stderr order. Only the active
+stream body uses the remaining panel height. Each body retains its own scroll
+position; scrolling beyond its boundary moves to the adjacent open stream.
+
+Each Console heading includes independent level toggles. Selected levels are
+combined; no selections show the full stream. WARNING maps to WARN and CRITICAL
+to FATAL. Other includes lines without a recognized level prefix. Filtering
+preserves the original lines, whitespace, and text styling.
+
+Stdout uses FLOW for run and flow progress, SETUP for CLI initialization and
+source registration, ERROR for Python tracebacks, and Other for unclassified
+output. These are display categories; the captured text stays unchanged.

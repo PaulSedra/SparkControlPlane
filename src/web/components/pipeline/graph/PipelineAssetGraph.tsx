@@ -66,7 +66,6 @@ import type {
 } from '../../../types/pipelineAssetLayoutTypes.ts';
 import type { GraphPosition } from './pipelineAssetGraphGeometry.ts';
 import { pipelineNodeDurationMs } from '../../../utils/pipelineRunTiming.ts';
-import { PipelineRunErrorPanel } from './PipelineRunErrorPanel';
 
 /**
  * Builds and renders the pipeline asset graph used for lineage and node state.
@@ -76,8 +75,7 @@ import { PipelineRunErrorPanel } from './PipelineRunErrorPanel';
  * regular node highlights its incoming or outgoing connectors respectively;
  * hovering an external source highlights its outgoing connectors. Node clicks
  * request a bounded sample and optionally report refresh selection; source
- * actions navigate to the declaration. The selected run's diagnostic panel
- * stays anchored to the graph.
+ * actions navigate to the declaration.
  */
 export function PipelineAssetGraph({
     onOpenSource,
@@ -86,7 +84,6 @@ export function PipelineAssetGraph({
     operations,
     selectedNodeIds,
     selectedNodeId,
-    run,
     nowMs = Date.now(),
 }: Readonly<{
     onOpenSource?: (node: PipelineAssetNode) => void;
@@ -142,7 +139,6 @@ export function PipelineAssetGraph({
                     <span className="asset-count">
                         {formatNumber(pipelineAssetCount(operations))} declared assets
                     </span>
-                    <PipelineRunErrorPanel run={run} />
                 </div>
             )}
             minimap={{

@@ -9,11 +9,12 @@ import { pipelineTableNodes } from '../../../utils/pipelineAssets.ts';
 import { BottomPanelResizer } from './BottomPanelResizer';
 import { PipelineTablesView } from './PipelineTablesView';
 import { PipelinePerformanceView } from './PipelinePerformanceView';
+import { PipelineConsoleView } from './PipelineConsoleView';
 import { PipelineSampleDataView } from './PipelineSampleDataView';
 
 /** Default height for the pipeline bottom panel in pixels. */
 export const DEFAULT_PIPELINE_BOTTOM_PANEL_HEIGHT = 330;
-type BottomPanelTab = 'performance' | 'sample-data' | 'tables';
+type BottomPanelTab = 'console' | 'performance' | 'sample-data' | 'tables';
 
 /**
  * Provides the lower pipeline panel for declared outputs and run timing.
@@ -63,7 +64,7 @@ export function PipelineTablesPanel({
         }
     }, [sampleDataNode]);
 
-    function selectPrimaryTab(tab: 'performance' | 'tables'): void {
+    function selectPrimaryTab(tab: 'console' | 'performance' | 'tables'): void {
         setActiveTab(tab);
         onSelectSampleDataNode(undefined);
     }
@@ -94,6 +95,17 @@ export function PipelineTablesPanel({
                     >
                         Performance <span>{nodes.length}</span>
                     </button>
+                    <button
+                        aria-controls="pipeline-console-panel"
+                        aria-selected={activeTab === 'console'}
+                        id="pipeline-console-tab"
+                        className={activeTab === 'console' ? 'active' : undefined}
+                        onClick={() => selectPrimaryTab('console')}
+                        role="tab"
+                        type="button"
+                    >
+                        Console
+                    </button>
                     {sampleDataNode != null && (
                         <button
                             aria-selected={activeTab === 'sample-data'}
@@ -118,6 +130,7 @@ export function PipelineTablesPanel({
                 run={run}
                 spec={detail.spec}
             />
+            {activeTab === 'console' && <PipelineConsoleView key={run?.runId} run={run} />}
             {activeTab === 'performance' && (
                 <PipelinePerformanceView
                     nodes={nodes}

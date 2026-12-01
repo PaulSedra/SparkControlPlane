@@ -313,8 +313,8 @@ export async function runPipeline(
 
 /**
  * Loads the full persisted state for a run, including bounded diagnostics and
- * lifecycle metadata. It is used for selected terminal runs; live monitoring
- * uses the lighter status endpoint instead.
+ * lifecycle metadata. Console polls this endpoint for live captured output;
+ * status-only monitoring uses the lighter status endpoint.
  */
 export async function getPipelineRun(
     runId: string,
