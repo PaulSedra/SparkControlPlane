@@ -14,6 +14,10 @@ on:
         required: false
         type: string
         default: ''
+      continue_on_error:
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +25,7 @@ permissions:
 jobs:
   integration:
     name: Run integration tests
+    continue-on-error: ${{ inputs.continue_on_error }}
     runs-on: ${{ inputs.polaris_version == '' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 120
     steps:

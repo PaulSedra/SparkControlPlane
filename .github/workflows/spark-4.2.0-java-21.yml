@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - branch-0.1
+      - branch-0.2
   schedule:
     - cron: '0 16 * * 5'
       timezone: America/New_York
