@@ -1,10 +1,7 @@
-name: Build / Apache Spark 4.1.1
+name: Build / Apache Spark 4.2.0, Java 21, Polaris 1.7
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - branch-0.1
   schedule:
     - cron: '0 16 * * 5'
       timezone: America/New_York
@@ -16,4 +13,6 @@ jobs:
   integration:
     uses: ./.github/workflows/run-spark-integration.yml
     with:
-      spark_version: '4.1.1'
+      spark_version: '4.2.0'
+      java_version: '21'
+      polaris_version: '1.7'

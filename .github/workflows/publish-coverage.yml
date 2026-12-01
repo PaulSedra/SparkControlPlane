@@ -1,6 +1,7 @@
 name: Publish Sonar scan results
 
 on:
+  workflow_dispatch:
   workflow_run:
     workflows:
       - Build
@@ -17,19 +18,52 @@ jobs:
   publish-sonar-scan-results:
     name: Publish Sonar scan results
     if: >-
-      ${{ github.event.workflow_run.head_branch == 'main' &&
-          github.event.workflow_run.event != 'pull_request' &&
-          github.event.workflow_run.conclusion == 'success' }}
+      ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+          (github.event.workflow_run.head_branch == 'main' &&
+           github.event.workflow_run.event != 'pull_request' &&
+           github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     concurrency:
       group: coverage-badge
       cancel-in-progress: false
     steps:
+      - name: Resolve successful Build run
+        id: source-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            source_run="$(curl --fail --silent --show-error \
+              --header "Accept: application/vnd.github+json" \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$UPSTREAM_RUN_ID")"
+          else
+            successful_runs="$(curl --fail --silent --show-error \
+              --header "Accept: application/vnd.github+json" \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=100")"
+            source_run="$(jq -ce '[.workflow_runs[] | select(.head_branch == "main" and .event != "pull_request" and .conclusion == "success")] | max_by(.run_number)' <<<"$successful_runs")"
+          fi
+
+          jq -e '.head_branch == "main" and .event != "pull_request" and .conclusion == "success"' <<<"$source_run" >/dev/null
+          {
+            echo "id=$(jq -r '.id' <<<"$source_run")"
+            echo "head_sha=$(jq -r '.head_sha' <<<"$source_run")"
+            echo "run_attempt=$(jq -r '.run_attempt' <<<"$source_run")"
+            echo "run_number=$(jq -r '.run_number' <<<"$source_run")"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Check for Sonar scan results artifact
         id: sonar-scan-results-artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+          UPSTREAM_RUN_ID: ${{ steps.source-run.outputs.id }}
         run: |
           set -euo pipefail
 
@@ -47,7 +81,7 @@ jobs:
       - name: Check out upstream main commit
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ steps.source-run.outputs.head_sha }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -59,15 +93,15 @@ jobs:
           path: ${{ runner.temp }}/sonar-scan-results-badges
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.source-run.outputs.id }}
 
       - name: Publish Sonar scan result JSON files
         if: ${{ always() }}
         env:
           SONAR_SCAN_RESULTS_ARTIFACT_FOUND: ${{ steps.sonar-scan-results-artifact.outputs.found }}
-          SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
-          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_RUN_ATTEMPT: ${{ steps.source-run.outputs.run_attempt }}
+          SOURCE_RUN_NUMBER: ${{ steps.source-run.outputs.run_number }}
+          SOURCE_SHA: ${{ steps.source-run.outputs.head_sha }}
         run: |
           set -euo pipefail
 

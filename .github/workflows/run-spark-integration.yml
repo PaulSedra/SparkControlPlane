@@ -14,6 +14,22 @@ on:
         required: false
         type: string
         default: ''
+  workflow_dispatch:
+    inputs:
+      spark_version:
+        description: Spark version to test
+        required: true
+        type: string
+      java_version:
+        description: Java version to use
+        required: false
+        type: string
+        default: '17'
+      polaris_version:
+        description: Polaris version to use, or leave blank to test without Polaris
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
