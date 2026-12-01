@@ -67,6 +67,7 @@ jobs:
           SONAR_SCAN_RESULTS_ARTIFACT_FOUND: ${{ steps.sonar-scan-results-artifact.outputs.found }}
           SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
@@ -140,5 +141,6 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Update generated Sonar scan result badges"
+          source_short_sha="$(git rev-parse --short=7 "$SOURCE_SHA")"
+          git commit -m "[SonarScan] Update generated Sonar scan results $source_short_sha"
           git push origin coverage
