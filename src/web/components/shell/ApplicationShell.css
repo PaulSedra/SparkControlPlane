@@ -121,6 +121,13 @@
   transform: translateY(5px);
 }
 
+.application-shell .application-brand-version {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  transform: translateY(8px);
+}
+
 .application-shell .application-brand-logo--light {
   display: none;
 }

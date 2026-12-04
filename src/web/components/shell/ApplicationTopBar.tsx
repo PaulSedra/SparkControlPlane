@@ -4,6 +4,7 @@
  */
 
 import { PanelLeftClose, PanelLeftOpen, Search, UserRound } from 'lucide-react';
+import { version as packageVersion } from '../../../../package.json';
 import { AppIcon } from '../ui/AppIcon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
@@ -48,6 +49,7 @@ export function ApplicationTopBar({
                     src="/apache-spark-wordmark.svg"
                 />
                 <strong className="application-brand-name">Control Plane</strong>
+                <small className="application-brand-version">v{packageVersion}</small>
             </div>
             <label className="global-search">
                 <AppIcon icon={Search} size="status" />
