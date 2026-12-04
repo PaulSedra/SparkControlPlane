@@ -2,6 +2,7 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/license/apache-2-0)
 [![Release Spark Control Plane](https://img.shields.io/github/v/release/PaulSedra/SparkControlPlane?label=Release%20Spark%20Control%20Plane)](https://github.com/PaulSedra/SparkControlPlane/releases/latest)
+[![Version](https://img.shields.io/badge/version-v0.2.1-blue)](package.json)
 [![Test coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPaulSedra%2FSparkControlPlane%2Fcoverage%2Fcoverage.json)](tests/README.md)
 [![Lines of code](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPaulSedra%2FSparkControlPlane%2Fcoverage%2Flines-of-code.json)](src/)
 [![Node.js](https://img.shields.io/badge/Node.js-24.19.0-339933)](package.json)
