@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "label": "coverage",
-  "message": "68.8%",
+  "message": "68.5%",
   "color": "yellowgreen",
-  "sourceRunNumber": 80,
+  "sourceRunNumber": 86,
   "sourceRunAttempt": 1
 }
