@@ -13,7 +13,6 @@ import {
     Rocket,
     Settings2,
     Star,
-    Table2,
     X,
 } from 'lucide-react';
 import type {
@@ -124,6 +123,7 @@ function PipelineHeaderActions({
                 actionStates={actionStates}
                 activeRunId={activeRunId}
                 onCancel={onCancel}
+                onRun={onRun}
             />
             <PipelineRunAction
                 actionStates={actionStates}
@@ -141,10 +141,12 @@ function PipelineStopButton({
     actionStates,
     activeRunId,
     onCancel,
+    onRun,
 }: Readonly<{
     actionStates: PipelineActionStates;
     activeRunId?: string;
     onCancel: () => Promise<void>;
+    onRun: (mode?: RunMode, nodeNames?: string[]) => Promise<void>;
 }>) {
     const { cancel, run } = actionStates;
     const pipelineIsExecuting = activeRunId != null ||
@@ -159,7 +161,7 @@ function PipelineStopButton({
             disabled={pipelineIsExecuting && (cancellationPending || !canStopPipeline)}
             onClick={pipelineIsExecuting && canStopPipeline && !cancellationPending
                 ? () => void onCancel()
-                : undefined}
+                : !pipelineIsExecuting ? () => void onRun('dry-run') : undefined}
             type="button"
         >
             {pipelineIsExecuting ? 'Stop' : 'Dry run'}
@@ -239,15 +241,6 @@ function PipelineRunAction({
                             >
                                 <AppIcon icon={RefreshCw} size="status" />
                                 Run pipeline with full table refresh
-                            </button>
-                            <button
-                                disabled={runPipelineDisabled}
-                                onClick={() => void handleRun('dry-run')}
-                                role="menuitem"
-                                type="button"
-                            >
-                                <AppIcon icon={Play} size="status" />
-                                Dry run
                             </button>
                         </div>
                     )}
@@ -379,7 +372,6 @@ export function PipelineRunToolbar({
                 onClick={onToggleTableSelection}
                 type="button"
             >
-                <AppIcon icon={Table2} size="status" />
                 Select tables for refresh
             </button>
         </div>

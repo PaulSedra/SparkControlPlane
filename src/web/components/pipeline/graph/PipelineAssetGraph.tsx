@@ -5,6 +5,9 @@
 
 import {
     Code2,
+    CirclePlay,
+    Play,
+    RotateCw,
     FolderTree,
     Route,
     Table2,
@@ -80,6 +83,7 @@ import { pipelineNodeDurationMs } from '../../../utils/pipelineRunTiming.ts';
 export function PipelineAssetGraph({
     onOpenSource,
     onOpenSampleData,
+    onRunNode,
     onSelectNode,
     operations,
     selectedNodeIds,
@@ -88,6 +92,7 @@ export function PipelineAssetGraph({
 }: Readonly<{
     onOpenSource?: (node: PipelineAssetNode) => void;
     onOpenSampleData?: (node: PipelineAssetNode) => void;
+    onRunNode?: (node: PipelineAssetNode, fullRefresh: boolean) => void;
     onSelectNode?: (node: PipelineAssetNode) => void;
     operations: PipelineAssetOperation[];
     run?: PipelineRun;
@@ -160,6 +165,7 @@ export function PipelineAssetGraph({
                     onHoverChange={setHoveredNode}
                     onOpenSource={onOpenSource}
                     onOpenSampleData={onOpenSampleData}
+                    onRunNode={onRunNode}
                     onSelectNode={onSelectNode}
                     selected={false}
                     style={style}
@@ -183,6 +189,7 @@ export function PipelineAssetGraph({
                                 onHoverChange={setHoveredNode}
                                 onOpenSource={onOpenSource}
                                 onOpenSampleData={onOpenSampleData}
+                                onRunNode={onRunNode}
                                 onSelectNode={onSelectNode}
                                 selected={node.id === selectedNodeId || selectedNodeIds?.includes(node.id) === true}
                                 nowMs={nowMs}
@@ -302,6 +309,7 @@ function AssetNode({
     onHoverChange,
     onOpenSource,
     onOpenSampleData,
+    onRunNode,
     onSelectNode,
     nowMs,
     selected,
@@ -311,6 +319,7 @@ function AssetNode({
     onHoverChange: (hoveredNode: AssetNodeHover | undefined) => void;
     onOpenSource?: (node: PipelineAssetNode) => void;
     onOpenSampleData?: (node: PipelineAssetNode) => void;
+    onRunNode?: (node: PipelineAssetNode, fullRefresh: boolean) => void;
     onSelectNode?: (node: PipelineAssetNode) => void;
     nowMs: number;
     selected: boolean;
@@ -372,8 +381,9 @@ function AssetNode({
                 informationalSource={presentation.informationalSource}
                 node={node}
             />
-            <AssetNodeSourceAction
+            <AssetNodeActions
                 canOpenSource={presentation.canOpenSource}
+                onRunNode={presentation.informationalSource ? undefined : onRunNode}
                 node={node}
                 onOpenSource={onOpenSource}
             />
@@ -524,21 +534,23 @@ function AssetNodeStatusBar({
     );
 }
 
-function AssetNodeSourceAction({
+function AssetNodeActions({
     canOpenSource,
     node,
     onOpenSource,
+    onRunNode,
 }: Readonly<{
     canOpenSource: boolean;
     node: GraphNode;
     onOpenSource?: (node: PipelineAssetNode) => void;
+    onRunNode?: (node: PipelineAssetNode, fullRefresh: boolean) => void;
 }>) {
-    if (!canOpenSource) {
+    if (node.kind === 'external-source') {
         return null;
     }
     return (
         <div className="asset-node-actions">
-            <button
+            {canOpenSource && <button
                 aria-label={`View source code for ${node.label}`}
                 className="asset-node-source-button"
                 onClick={(event) => {
@@ -552,7 +564,31 @@ function AssetNodeSourceAction({
                 type="button"
             >
                 <AppIcon icon={Code2} size="status" />
-            </button>
+            </button>}
+            {[true, false].map((fullRefresh) => (
+                <button
+                    aria-label={`${fullRefresh ? 'Run with full refresh' : 'Run'} ${node.label}`}
+                    className="asset-node-source-button"
+                    disabled={onRunNode == null}
+                    key={String(fullRefresh)}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onRunNode?.(node, fullRefresh);
+                    }}
+                    onKeyDown={(event) => event.stopPropagation()}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onPointerUp={(event) => event.stopPropagation()}
+                    title={fullRefresh ? 'Run with full refresh' : 'Run'}
+                    type="button"
+                >
+                    {fullRefresh ? (
+                        <span className="asset-node-full-refresh-icon">
+                            <AppIcon icon={RotateCw} size="status" />
+                            <AppIcon icon={Play} size="status" />
+                        </span>
+                    ) : <AppIcon icon={CirclePlay} size="status" />}
+                </button>
+            ))}
         </div>
     );
 }

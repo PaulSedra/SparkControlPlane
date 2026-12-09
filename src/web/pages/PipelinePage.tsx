@@ -203,7 +203,7 @@ function PipelinePageContent({
     function openSampleDataForAsset(assetNode: PipelineAssetNode): void {
         const node = pipelineDetail?.nodes.find((candidate) => candidate.id === assetNode.id);
         if (node != null && node.nodeType !== 'EXTERNAL_DATASET') {
-            setSampleDataNodeId(node.id);
+            setSampleDataNodeId((current) => current === node.id ? undefined : node.id);
         }
     }
 
@@ -248,12 +248,20 @@ function PipelinePageContent({
                                     declaredPipeline={pipelineDetail}
                                     onOpenSource={onOpenSource}
                                     onOpenSampleData={openSampleDataForAsset}
+                                    onRunNode={isPipelineRunnable && activePipelineRunId == null &&
+                                        pipelineActionStates.run.kind !== 'running' &&
+                                        pipelineActionStates.cancel.kind !== 'running'
+                                        ? (node, fullRefresh) => void startPipelineRun(
+                                            fullRefresh ? 'full-refresh-selected' : 'refresh-selected',
+                                            [node.qualifiedName],
+                                        ) : undefined}
                                     onSelectNode={isTableSelectionMode ? togglePipelineNodeSelection : undefined}
                                     onSelectRun={selectPipelineRun}
                                     run={selectedRun}
                                     runs={pipelineDetail.runs}
                                     sparkTablePresenceByNodeId={sparkTablePresenceByNodeId}
                                     selectedNodeIds={selectedNodeIds}
+                                    selectedNodeId={isTableSelectionMode ? undefined : selectedSampleDataNode?.id}
                                     selectedRunId={selectedRun?.runId}
                                     nowMs={nowMs}
                                 />

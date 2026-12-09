@@ -1,4 +1,5 @@
 .pipeline-graph-frame .dag-shell {
+  --graph-control-inset: 10px;
   height: 100%;
   min-height: 0;
   border: 0;
@@ -12,7 +13,7 @@
 }
 
 .pipeline-app-shell .dag-tools {
-  right: 10px;
+  right: var(--graph-control-inset);
   bottom: 10px;
   gap: 1px;
   padding: 3px;
@@ -81,10 +82,6 @@
 
 .pipeline-app-shell .asset-node.selectable {
   cursor: pointer;
-}
-
-.pipeline-app-shell .asset-node.selected {
-  background: var(--accent-soft);
 }
 
 .pipeline-app-shell .asset-edge {

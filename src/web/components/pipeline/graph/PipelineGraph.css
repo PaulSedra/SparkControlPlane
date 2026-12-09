@@ -1,4 +1,5 @@
 .dag-shell {
+  --graph-control-inset: 14px;
   position: relative;
   isolation: isolate;
   min-height: 0;
@@ -19,7 +20,7 @@
 
 .dag-tools {
   position: absolute;
-  right: 14px;
+  right: var(--graph-control-inset);
   bottom: 14px;
   z-index: 2;
   display: grid;
@@ -328,7 +329,7 @@
 
 .asset-node-actions {
   position: absolute;
-  top: -42px;
+  bottom: calc(100% + var(--graph-control-inset) + 1px);
   left: 50%;
   z-index: 4;
   display: flex;
@@ -345,8 +346,8 @@
 }
 
 .asset-node:hover .asset-node-actions,
-.asset-node:focus-within .asset-node-actions,
-.asset-node.selected .asset-node-actions {
+.asset-node:focus-visible .asset-node-actions,
+.asset-node:has(.asset-node-source-button:focus-visible) .asset-node-actions {
   opacity: 1;
   pointer-events: auto;
 }
@@ -354,8 +355,8 @@
 .asset-node-source-button {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -364,7 +365,6 @@
   pointer-events: auto;
 }
 
-.asset-node-source-button:hover,
 .asset-node-source-button:focus-visible {
   border-color: var(--background);
   background: var(--surface);
@@ -374,4 +374,43 @@
 .pipeline-app-shell .asset-node:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
+}
+
+.asset-node-full-refresh-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.asset-node-full-refresh-icon > :last-child {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+}
+
+.asset-node-source-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.asset-node-source-button > .app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.asset-node-actions .lucide-circle-play > path,
+.asset-node-actions .lucide-play {
+  fill: currentColor;
+}
+
+.asset-node-full-refresh-icon > :first-child {
+  width: 22px;
+  height: 22px;
+}
+
+.asset-node-source-button:hover {
+  border-color: transparent;
+  outline: none;
+  background: var(--accent-soft);
+  color: var(--accent);
 }

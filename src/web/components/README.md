@@ -21,8 +21,11 @@ the operator interface. Page and route ownership is described in
 `GraphCanvas`. It owns graph geometry, asset nodes, selection, type labels,
 status, durations, output records, empty state, asset count, and selected-run
 state. Status appears in an in-card strip; hover and selection change the
-node border without replacing that strip. Pointer exit clears the highlight
-without changing selection. A queued run shows “Waiting for resources” at the
+node border without replacing that strip. Pointer exit clears hover highlighting;
+the selected node keeps its orange
+border. Clicking it again clears selection. Hover actions open source code or
+submit a selected-node run with incremental or full refresh; run actions are
+disabled while the pipeline is unavailable or busy. A queued run shows “Waiting for resources” at the
 run level; queued nodes have no status icon until Spark reports node progress.
 
 The graph uses transitive reduction and deterministic ordering. Active
@@ -78,13 +81,14 @@ UI.
 
 `PipelineView` keeps its graph-only flow projection private. Shared asset
 utilities retain complete declared execution operations. The sample-data tab
-appears for a selected graph or table node and is removed when Tables or
-Performance or Console is selected. Flow nodes remain available for graph lineage and
+appears for a selected graph or table node. Graph selection keeps the current
+panel active; table links open Sample Data. Switching panels retains the selected
+node and Sample Data option. Flow nodes remain available for graph lineage and
 streaming-table status, but are excluded from Tables and Performance rows,
 counts, and graph asset count.
 
 `PipelineTablesPanel` owns resizable Tables, Performance, and Console views and the
-temporary Sample Data tab. `PipelineTablesView` owns persistent
+selection-dependent Sample Data tab. `PipelineTablesView` owns persistent
 search/type/status filters and table rows/actions. `PipelinePerformanceView`
 owns run timing and metric placeholders. `PipelineSampleDataView` owns the
 bounded query and its loading, error, and empty states and mounts only while the

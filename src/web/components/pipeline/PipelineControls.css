@@ -94,7 +94,11 @@
   background: var(--surface);
 }
 
-.refresh-tables-button:hover,
+.refresh-tables-button:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
 .event-log-button:hover {
   border-color: var(--background);
   background: var(--surface);
@@ -274,8 +278,8 @@
 }
 
 .refresh-tables-button {
-  min-height: 27px;
-  border-color: transparent;
+  min-height: 28px;
+  border-color: var(--background);
   background: var(--surface);
   color: var(--text-primary);
 }

@@ -57,16 +57,18 @@ export function PipelineTablesPanel({
         [nodes, sampleDataNodeId],
     );
     useEffect(() => {
-        if (sampleDataNode != null) {
-            setActiveTab('sample-data');
-        } else {
+        if (sampleDataNode == null) {
             setActiveTab((current) => current === 'sample-data' ? 'tables' : current);
         }
     }, [sampleDataNode]);
 
     function selectPrimaryTab(tab: 'console' | 'performance' | 'tables'): void {
         setActiveTab(tab);
-        onSelectSampleDataNode(undefined);
+    }
+
+    function openSampleData(nodeId: string | undefined): void {
+        onSelectSampleDataNode(nodeId);
+        setActiveTab('sample-data');
     }
 
     return (
@@ -125,7 +127,7 @@ export function PipelineTablesPanel({
                 nodes={nodes}
                 nowMs={nowMs}
                 onOpenSource={onOpenSource}
-                onSelectSampleDataNode={onSelectSampleDataNode}
+                onSelectSampleDataNode={openSampleData}
                 onShowInCatalog={onShowInCatalog}
                 run={run}
                 spec={detail.spec}
@@ -135,7 +137,7 @@ export function PipelineTablesPanel({
                 <PipelinePerformanceView
                     nodes={nodes}
                     nowMs={nowMs}
-                    onSelectSampleDataNode={onSelectSampleDataNode}
+                    onSelectSampleDataNode={openSampleData}
                     run={run}
                 />
             )}

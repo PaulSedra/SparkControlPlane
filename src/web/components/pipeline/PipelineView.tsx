@@ -31,8 +31,10 @@ export function PipelineView({
     onSelectRun,
     onOpenSource,
     onOpenSampleData,
+    onRunNode,
     onSelectNode,
     selectedNodeIds,
+    selectedNodeId,
     selectedRunId,
     sparkTablePresenceByNodeId,
     nowMs,
@@ -40,11 +42,13 @@ export function PipelineView({
     onSelectRun?: (runId: string) => void;
     onOpenSource?: (node: PipelineAssetNode) => void;
     onOpenSampleData?: (node: PipelineAssetNode) => void;
+    onRunNode?: (node: PipelineAssetNode, fullRefresh: boolean) => void;
     onSelectNode?: (node: PipelineAssetNode) => void;
     declaredPipeline?: PipelineDetail;
     run?: PipelineRun;
     runs?: PipelineRun[];
     selectedNodeIds?: string[];
+    selectedNodeId?: string;
     selectedRunId?: string;
     sparkTablePresenceByNodeId?: ReadonlyMap<string, boolean>;
     nowMs?: number;
@@ -99,10 +103,12 @@ export function PipelineView({
                 <PipelineAssetGraph
                     onOpenSource={onOpenSource}
                     onOpenSampleData={onOpenSampleData}
+                    onRunNode={onRunNode}
                     onSelectNode={onSelectNode}
                     operations={assetOperations}
                     run={run}
                     selectedNodeIds={selectedNodeIds}
+                    selectedNodeId={selectedNodeId}
                     nowMs={nowMs}
                 />
             ) : (
