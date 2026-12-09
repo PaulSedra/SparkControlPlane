@@ -3,8 +3,10 @@
  * asset.
  */
 
+import { useMemo } from 'react';
 import { Code2, LockKeyhole } from 'lucide-react';
 import { AppIcon } from '../ui/AppIcon';
+import { highlightSourceLines } from './highlightSourceLines.ts';
 import type { PipelineSourceFile } from '../../../shared/pipelineRegistryTypes.ts';
 import type { PipelineAssetNode } from '../../types/pipelineAssetTypes.ts';
 
@@ -86,7 +88,7 @@ export function PipelineWorkspaceView({
                 </div>
             )}
             {!loading && error == null && content != null && (
-                <SourceCodeBlock content={content} sourceLine={node.sourceLine} />
+                <SourceCodeBlock content={content} language={language} sourceLine={node.sourceLine} />
             )}
         </section>
     );
@@ -94,12 +96,14 @@ export function PipelineWorkspaceView({
 
 function SourceCodeBlock({
     content,
+    language,
     sourceLine,
 }: Readonly<{
     content: string;
+    language: PipelineSourceFile['language'];
     sourceLine?: number;
 }>) {
-    const lines = content.split(/\r?\n/);
+    const lines = useMemo(() => highlightSourceLines(content, language), [content, language]);
 
     return (
         <section aria-label="Read-only source code" className="pipeline-source-code">
@@ -111,7 +115,9 @@ function SourceCodeBlock({
                         key={lineNumber}
                     >
                         <span aria-hidden="true">{lineNumber}</span>
-                        <code>{line || ' '}</code>
+                        <code>{line.length === 0 ? ' ' : line.map((token) => (
+                            <span className={token.className} key={token.start}>{token.text}</span>
+                        ))}</code>
                     </div>
                 );
             })}

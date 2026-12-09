@@ -118,6 +118,12 @@
 }
 
 .pipeline-source-code {
+  --syntax-keyword: #c5a5f5;
+  --syntax-string: #a8d8a0;
+  --syntax-number: #f3bd89;
+  --syntax-function: #8dcdf5;
+  --syntax-comment: #a0aaa3;
+  tab-size: 4;
   min-height: 0;
   overflow: auto;
   padding: 13px 0 28px;
@@ -125,8 +131,8 @@
   color: var(--text-primary);
   counter-reset: source-line;
   font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  font-size: 0.7rem;
-  line-height: 1.55;
+  font-size: 0.8rem;
+  line-height: 1.65;
 }
 
 .pipeline-source-line {
@@ -137,6 +143,10 @@
 }
 
 .pipeline-source-line > span {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--background);
+  background: var(--surface);
   padding-right: 12px;
   color: var(--text-secondary);
   text-align: right;
@@ -144,6 +154,8 @@
 }
 
 .pipeline-source-line > code {
+  padding-left: 14px;
+  font: inherit;
   min-width: 0;
   white-space: pre;
 }
@@ -154,4 +166,44 @@
 
 .pipeline-source-line.active > span {
   color: var(--accent);
+}
+
+:root[data-theme='light'] .pipeline-source-code {
+  --syntax-keyword: #7135a5;
+  --syntax-string: #286331;
+  --syntax-number: #985315;
+  --syntax-function: #125d91;
+  --syntax-comment: #626d65;
+}
+
+.pipeline-source-code .hljs-keyword,
+.pipeline-source-code .hljs-literal,
+.pipeline-source-code .hljs-operator {
+  color: var(--syntax-keyword);
+}
+
+.pipeline-source-code .hljs-string,
+.pipeline-source-code .hljs-doctag {
+  color: var(--syntax-string);
+}
+
+.pipeline-source-code .hljs-number {
+  color: var(--syntax-number);
+}
+
+.pipeline-source-code .hljs-title,
+.pipeline-source-code .hljs-built_in,
+.pipeline-source-code .hljs-type,
+.pipeline-source-code .hljs-meta {
+  color: var(--syntax-function);
+}
+
+.pipeline-source-code .hljs-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.pipeline-source-code:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
